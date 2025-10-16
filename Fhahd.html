@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>تسجيل حضور الموظفين</title>
+<style>
+  body { font-family: Arial; text-align: center; background: #f5f5f5; }
+  form { background: white; padding: 20px; border-radius: 10px; width: 300px; margin: 50px auto; box-shadow: 0 0 10px #ccc; }
+  input, button { width: 90%; padding: 10px; margin: 5px; }
+  table { margin: 20px auto; border-collapse: collapse; width: 80%; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+</style>
+</head>
+<body>
+  <h2>📋 نظام تسجيل الحضور والإنصراف</h2>
+
+  <form id="attendanceForm">
+    <input type="text" id="employeeName" placeholder="اسم الموظف" required><br>
+    <button type="button" onclick="recordAttendance('حضور')">تسجيل حضور</button>
+    <button type="button" onclick="recordAttendance('انصراف')">تسجيل انصراف</button>
+  </form>
+
+  <div id="message"></div>
+
+  <h3>📅 السجل اليومي</h3>
+  <table id="recordsTable">
+    <tr><th>الاسم</th><th>النوع</th><th>الوقت</th></tr>
+  </table>
+
+  <script>
+    function recordAttendance(type) {
+      const name = document.getElementById("employeeName").value.trim();
+      if (!name) {
+        alert("الرجاء إدخال اسم الموظف أولاً");
+        return;
+      }
+
+      const time = new Date().toLocaleString();
+      const record = { name, type, time };
+
+      // نحفظ البيانات في LocalStorage
+      let records = JSON.parse(localStorage.getItem("attendanceRecords")) || [];
+      records.push(record);
+      localStorage.setItem("attendanceRecords", JSON.stringify(records));
+
+      document.getElementById("message").innerHTML =
+        `✅ تم تسجيل ${type} للموظف <b>${name}</b> في ${time}`;
+
+      showRecords();
+      document.getElementById("employeeName").value = "";
+    }
+
+    function showRecords() {
+      let records = JSON.parse(localStorage.getItem("attendanceRecords")) || [];
+      const table = document.getElementById("recordsTable");
+      table.innerHTML = "<tr><th>الاسم</th><th>النوع</th><th>الوقت</th></tr>";
+      records.forEach(r => {
+        table.innerHTML += `<tr><td>${r.name}</td><td>${r.type}</td><td>${r.time}</td></tr>`;
+      });
+    }
+
+    // عرض السجل عند فتح الصفحة
+    showRecords();
+  </script>
+</body>
+</html>
